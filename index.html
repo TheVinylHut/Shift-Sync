@@ -78,6 +78,16 @@
       <div style="background: var(--accent-soft); color: var(--accent-text); font-size: 13px; font-weight: 700; text-align: center; padding: 10px;">{{ approvalToastText }}</div>
     </sc-if>
 
+    <sc-if value="{{ showUpdateBanner }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--accent-soft); color: var(--accent-text); font-size: 13px; font-weight: 700; padding: 10px 16px;">
+        <span>This app was just updated</span>
+        <div style="display: flex; gap: 14px; align-items: center; flex-shrink: 0;">
+          <button onClick="{{ onViewUpdateBanner }}" style="border: none; background: none; color: var(--accent-text); font-size: 13px; font-weight: 800; cursor: pointer; text-decoration: underline;">View Changes</button>
+          <button onClick="{{ onDismissUpdateBanner }}" style="border: none; background: none; color: var(--accent-text); font-size: 16px; font-weight: 800; cursor: pointer; padding: 0;">×</button>
+        </div>
+      </div>
+    </sc-if>
+
     <div style="flex: 1; overflow-y: auto; padding: 18px 20px 90px;">
 
       <sc-if value="{{ tabIsSchedule }}" hint-placeholder-val="{{ true }}">
@@ -98,7 +108,15 @@
             <button onClick="{{ setViewMonth }}" style="{{ monthTabStyle }}">Month</button>
           </div>
 
-          <div style="display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap;">
+          <sc-if value="{{ hasLocations }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;">
+              <sc-for list="{{ locationChips }}" as="chip" hint-placeholder-count="2">
+                <button onClick="{{ chip.onClick }}" style="{{ chip.style }}">{{ chip.label }}</button>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <div style="display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap;">
             <sc-for list="{{ personChips }}" as="chip" hint-placeholder-count="3">
               <button onClick="{{ chip.onClick }}" style="{{ chip.style }}">
                 <sc-if value="{{ chip.showDot }}" hint-placeholder-val="{{ false }}">
@@ -109,12 +127,18 @@
             </sc-for>
           </div>
 
+          <sc-if value="{{ showHoursSummary }}" hint-placeholder-val="{{ false }}">
+            <div style="font-size: 13px; font-weight: 700; color: var(--muted); background: var(--surface); border-radius: 10px; padding: 8px 12px; margin-bottom: 16px;">{{ hoursSummaryLabel }}</div>
+          </sc-if>
+
           <sc-if value="{{ viewIsDay }}" hint-placeholder-val="{{ false }}">
             <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
               <button onClick="{{ prevDay }}" style="border: none; background: var(--surface); border-radius: 10px; width: 36px; height: 36px; font-size: 16px; font-weight: 700; cursor: pointer;">‹</button>
               <div style="text-align: center;">
                 <div style="font-weight: 700; font-size: 15px;">{{ dayLabel }}</div>
-                <button onClick="{{ todayDay }}" style="border: none; background: none; color: oklch(58% 0.15 35); font-size: 12px; font-weight: 700; cursor: pointer; padding: 2px;">Today</button>
+                <sc-if value="{{ showDayRelativeLabel }}" hint-placeholder-val="{{ true }}">
+                  <div style="color: oklch(58% 0.15 35); font-size: 12px; font-weight: 700; padding: 2px;">{{ dayRelativeLabel }}</div>
+                </sc-if>
               </div>
               <button onClick="{{ nextDay }}" style="border: none; background: var(--surface); border-radius: 10px; width: 36px; height: 36px; font-size: 16px; font-weight: 700; cursor: pointer;">›</button>
             </div>
@@ -242,6 +266,14 @@
         <div style="font-weight: 800; font-size: 18px; margin-bottom: 4px;">Who's in the circle</div>
         <div style="font-size: 13px; color: var(--muted); margin-bottom: 16px;">Admins can add and edit shifts. Everyone else can just view.</div>
 
+        <sc-if value="{{ hasLocations }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap;">
+            <sc-for list="{{ locationChips }}" as="chip" hint-placeholder-count="2">
+              <button onClick="{{ chip.onClick }}" style="{{ chip.style }}">{{ chip.label }}</button>
+            </sc-for>
+          </div>
+        </sc-if>
+
         <sc-if value="{{ showApprovals }}" hint-placeholder-val="{{ false }}">
           <div style="margin-bottom: 18px;">
             <div style="font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;">Waiting for your approval</div>
@@ -293,8 +325,12 @@
             <div style="font-weight: 700; font-size: 14px;">Notify me about</div>
             <div style="color: var(--muted); font-size: 18px;">›</div>
           </div>
-          <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 4px; border-bottom: 1px solid var(--border); cursor: pointer; margin-bottom: 24px;" onClick="{{ goSettingsAppearance }}">
+          <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 4px; border-bottom: 1px solid var(--border); cursor: pointer;" onClick="{{ goSettingsAppearance }}">
             <div style="font-weight: 700; font-size: 14px;">Appearance</div>
+            <div style="color: var(--muted); font-size: 18px;">›</div>
+          </div>
+          <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 4px; border-bottom: 1px solid var(--border); cursor: pointer; margin-bottom: 24px;" onClick="{{ goSettingsWhatsNew }}">
+            <div style="font-weight: 700; font-size: 14px;">What's new</div>
             <div style="color: var(--muted); font-size: 18px;">›</div>
           </div>
 
@@ -303,6 +339,12 @@
               <div style="font-weight: 700; font-size: 14px;">Your passcode</div>
               <div style="color: var(--muted); font-size: 18px;">›</div>
             </div>
+            <sc-if value="{{ showLocationsMenuItem }}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 4px; border-bottom: 1px solid var(--border); cursor: pointer;" onClick="{{ goSettingsLocations }}">
+                <div style="font-weight: 700; font-size: 14px;">Locations</div>
+                <div style="color: var(--muted); font-size: 18px;">›</div>
+              </div>
+            </sc-if>
             <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 4px; border-bottom: 1px solid var(--border); cursor: pointer;" onClick="{{ goSettingsPresets }}">
               <div style="font-weight: 700; font-size: 14px;">Saved shift times</div>
               <div style="color: var(--muted); font-size: 18px;">›</div>
@@ -391,17 +433,70 @@
           <button onClick="{{ onSaveSelfCode }}" style="width: 100%; padding: 12px; font-size: 13px; font-weight: 700; color: white; background: oklch(58% 0.15 35); border: none; border-radius: 10px; cursor: pointer;">Update my passcode</button>
         </sc-if>
 
+        <sc-if value="{{ settingsIsWhatsNew }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 16px;">
+            <button onClick="{{ backToSettingsMenu }}" style="border: none; background: none; color: var(--muted); font-size: 20px; cursor: pointer; padding: 0;">‹</button>
+            <div style="font-weight: 800; font-size: 18px;">What's new</div>
+          </div>
+          <sc-for list="{{ changelogEntries }}" as="entry" hint-placeholder-count="1">
+            <div style="margin-bottom: 20px;">
+              <div style="display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px;">
+                <div style="font-weight: 800; font-size: 15px;">{{ entry.title }}</div>
+                <div style="font-size: 12px; color: var(--muted);">v{{ entry.version }} · {{ entry.date }}</div>
+              </div>
+              <sc-for list="{{ entry.items }}" as="item" hint-placeholder-count="2">
+                <div style="font-size: 13px; color: var(--text); margin-bottom: 4px; padding-left: 14px; position: relative;">
+                  <span style="position: absolute; left: 0;">·</span>{{ item }}
+                </div>
+              </sc-for>
+            </div>
+          </sc-for>
+        </sc-if>
+
+        <sc-if value="{{ settingsIsLocations }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 16px;">
+            <button onClick="{{ backToSettingsMenu }}" style="border: none; background: none; color: var(--muted); font-size: 20px; cursor: pointer; padding: 0;">‹</button>
+            <div style="font-weight: 800; font-size: 18px;">Locations</div>
+          </div>
+          <div style="font-size: 12px; color: var(--muted); margin-bottom: 14px; line-height: 1.4;">Add each job/business you schedule for. Assign people to a location by editing their profile in the People tab.</div>
+          <sc-if value="{{ noLocations }}" hint-placeholder-val="{{ true }}">
+            <div style="font-size: 13px; color: var(--muted); margin-bottom: 12px;">No locations yet.</div>
+          </sc-if>
+          <sc-for list="{{ locationList }}" as="loc" hint-placeholder-count="0">
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 4px; border-bottom: 1px solid var(--border);">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <span style="{{ loc.dotStyle }}"></span>
+                <div style="font-size: 14px; font-weight: 700;">{{ loc.name }}</div>
+              </div>
+              <div style="display: flex; gap: 12px;">
+                <button onClick="{{ loc.onEdit }}" style="border: none; background: none; color: oklch(58% 0.15 35); font-size: 12px; font-weight: 700; cursor: pointer;">Edit</button>
+                <button onClick="{{ loc.onRemove }}" style="border: none; background: none; color: var(--danger); font-size: 12px; font-weight: 700; cursor: pointer;">Remove</button>
+              </div>
+            </div>
+          </sc-for>
+          <button onClick="{{ openAddLocation }}" style="width: 100%; margin-top: 14px; padding: 12px; font-size: 13px; font-weight: 700; color: white; background: oklch(58% 0.15 35); border: none; border-radius: 12px; cursor: pointer;">+ Add a location</button>
+        </sc-if>
+
         <sc-if value="{{ settingsIsPresets }}" hint-placeholder-val="{{ false }}">
           <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 16px;">
             <button onClick="{{ backToSettingsMenu }}" style="border: none; background: none; color: var(--muted); font-size: 20px; cursor: pointer; padding: 0;">‹</button>
             <div style="font-weight: 800; font-size: 18px;">Saved shift times</div>
           </div>
           <sc-if value="{{ noPresets }}" hint-placeholder-val="{{ true }}">
-            <div style="font-size: 13px; color: var(--muted);">None saved yet — add one from the shift-add form.</div>
+            <div style="font-size: 13px; color: var(--muted); margin-bottom: 10px;">None saved yet — add one from the shift-add form.</div>
+          </sc-if>
+          <sc-if value="{{ hasPresets }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap;">
+              <button onClick="{{ sortPresetsAlpha }}" style="padding: 6px 10px; font-size: 11px; font-weight: 700; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); cursor: pointer;">A–Z</button>
+              <button onClick="{{ sortPresetsTime }}" style="padding: 6px 10px; font-size: 11px; font-weight: 700; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); cursor: pointer;">Earliest first</button>
+              <button onClick="{{ sortPresetsAdded }}" style="padding: 6px 10px; font-size: 11px; font-weight: 700; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); cursor: pointer;">Date added</button>
+            </div>
           </sc-if>
           <sc-for list="{{ presetList }}" as="preset" hint-placeholder-count="0">
-            <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 4px; border-bottom: 1px solid var(--border);">
-              <div style="font-size: 14px; font-weight: 700;">{{ preset.label }}</div>
+            <div draggable="true" onDragStart="{{ preset.onDragStart }}" onDragOver="{{ preset.onDragOver }}" onDrop="{{ preset.onDrop }}" style="display: flex; align-items: center; gap: 10px; padding: 10px 4px; border-bottom: 1px solid var(--border);">
+              <span style="cursor: grab; color: var(--muted); font-size: 15px; user-select: none;">☰</span>
+              <div style="flex: 1; font-size: 14px; font-weight: 700;">{{ preset.label }}</div>
+              <button onClick="{{ preset.onEdit }}" style="border: none; background: none; color: oklch(58% 0.15 35); font-size: 12px; font-weight: 700; cursor: pointer;">Edit</button>
               <button onClick="{{ preset.onRemove }}" style="border: none; background: none; color: var(--danger); font-size: 12px; font-weight: 700; cursor: pointer;">Remove</button>
             </div>
           </sc-for>
@@ -413,11 +508,19 @@
             <div style="font-weight: 800; font-size: 18px;">Saved positions</div>
           </div>
           <sc-if value="{{ noPositionPresets }}" hint-placeholder-val="{{ true }}">
-            <div style="font-size: 13px; color: var(--muted);">None saved yet — add one from the shift-add form.</div>
+            <div style="font-size: 13px; color: var(--muted); margin-bottom: 10px;">None saved yet — add one from the shift-add form.</div>
+          </sc-if>
+          <sc-if value="{{ hasPositionPresets }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap;">
+              <button onClick="{{ sortPositionsAlpha }}" style="padding: 6px 10px; font-size: 11px; font-weight: 700; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); cursor: pointer;">A–Z</button>
+              <button onClick="{{ sortPositionsAdded }}" style="padding: 6px 10px; font-size: 11px; font-weight: 700; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); cursor: pointer;">Date added</button>
+            </div>
           </sc-if>
           <sc-for list="{{ positionPresetList }}" as="preset" hint-placeholder-count="0">
-            <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 4px; border-bottom: 1px solid var(--border);">
-              <div style="font-size: 14px; font-weight: 700;">{{ preset.label }}</div>
+            <div draggable="true" onDragStart="{{ preset.onDragStart }}" onDragOver="{{ preset.onDragOver }}" onDrop="{{ preset.onDrop }}" style="display: flex; align-items: center; gap: 10px; padding: 10px 4px; border-bottom: 1px solid var(--border);">
+              <span style="cursor: grab; color: var(--muted); font-size: 15px; user-select: none;">☰</span>
+              <div style="flex: 1; font-size: 14px; font-weight: 700;">{{ preset.label }}</div>
+              <button onClick="{{ preset.onEdit }}" style="border: none; background: none; color: oklch(58% 0.15 35); font-size: 12px; font-weight: 700; cursor: pointer;">Edit</button>
               <button onClick="{{ preset.onRemove }}" style="border: none; background: none; color: var(--danger); font-size: 12px; font-weight: 700; cursor: pointer;">Remove</button>
             </div>
           </sc-for>
@@ -468,6 +571,9 @@
               <button onClick="{{ opt.onClick }}" style="{{ opt.style }}">{{ opt.name }}</button>
             </sc-for>
           </div>
+          <sc-if value="{{ isAddingShift }}" hint-placeholder-val="{{ true }}">
+            <div style="font-size: 11px; color: var(--muted); margin-bottom: 14px; margin-top: -8px;">Switching who you're scheduling keeps what you've entered for each person — add everyone, then save all at once.</div>
+          </sc-if>
 
           <sc-if value="{{ isEditingShift }}" hint-placeholder-val="{{ false }}">
             <div style="font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px;">Date</div>
@@ -483,6 +589,15 @@
                 <input type="time" value="{{ formEnd }}" onChange="{{ onFormEndChange }}" style="width: 100%; padding: 12px 14px; font-size: 14px; border-radius: 10px; border: 2px solid var(--border); color: var(--text);" />
               </div>
             </div>
+
+            <sc-if value="{{ hasLocations }}" hint-placeholder-val="{{ false }}">
+              <div style="font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px;">Location</div>
+              <select value="{{ formLocationId }}" onChange="{{ onFormLocationChange }}" style="width: 100%; padding: 12px 14px; font-size: 14px; border-radius: 10px; border: 2px solid var(--border); margin-bottom: 14px; color: var(--text); background: var(--card-bg);">
+                <sc-for list="{{ formLocationOptions }}" as="opt" hint-placeholder-count="1">
+                  <option value="{{ opt.value }}">{{ opt.label }}</option>
+                </sc-for>
+              </select>
+            </sc-if>
 
             <div style="font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px;">Role / station</div>
             <select value="{{ formRole }}" onChange="{{ onFormPositionChange }}" style="width: 100%; padding: 12px 14px; font-size: 14px; border-radius: 10px; border: 2px solid var(--border); margin-bottom: 14px; color: var(--text); background: var(--card-bg);">
@@ -535,6 +650,15 @@
                     </div>
                   </div>
 
+                  <sc-if value="{{ hasLocations }}" hint-placeholder-val="{{ false }}">
+                    <div style="font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px;">Location</div>
+                    <select value="{{ row.locationId }}" onChange="{{ row.onLocationChange }}" style="width: 100%; padding: 12px 14px; font-size: 14px; border-radius: 10px; border: 2px solid var(--border); margin-bottom: 10px; color: var(--text); background: var(--card-bg);">
+                      <sc-for list="{{ row.locationOptions }}" as="opt" hint-placeholder-count="1">
+                        <option value="{{ opt.value }}">{{ opt.label }}</option>
+                      </sc-for>
+                    </select>
+                  </sc-if>
+
                   <div style="font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px;">Role / station</div>
                   <select value="{{ row.role }}" onChange="{{ row.onPositionChange }}" style="width: 100%; padding: 12px 14px; font-size: 14px; border-radius: 10px; border: 2px solid var(--border); margin-bottom: 10px; color: var(--text); background: var(--card-bg);">
                     <sc-for list="{{ row.positionOptions }}" as="opt" hint-placeholder-count="1">
@@ -586,7 +710,7 @@
     <sc-if value="{{ showPresetForm }}" hint-placeholder-val="{{ false }}">
       <div style="position: absolute; inset: 0; background: oklch(20% 0.02 50 / 0.45); display: flex; align-items: center; justify-content: center; z-index: 30; padding: 24px;">
         <div style="background: var(--card-bg); border-radius: 18px; padding: 24px; width: 100%;">
-          <div style="font-weight: 800; font-size: 16px; margin-bottom: 4px;">Add a shift time</div>
+          <div style="font-weight: 800; font-size: 16px; margin-bottom: 4px;">{{ presetFormTitle }}</div>
           <div style="font-size: 13px; color: var(--muted); margin-bottom: 14px;">Save a common shift time so you can pick it from the list next time.</div>
 
           <div style="font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px;">Label (optional)</div>
@@ -608,7 +732,7 @@
 
           <div style="display: flex; gap: 10px;">
             <button onClick="{{ closePresetForm }}" style="flex: 1; padding: 13px; font-size: 14px; font-weight: 700; border-radius: 12px; border: 2px solid var(--border); background: var(--card-bg); cursor: pointer;">Cancel</button>
-            <button onClick="{{ savePreset }}" style="flex: 2; padding: 13px; font-size: 14px; font-weight: 700; color: white; background: oklch(58% 0.15 35); border: none; border-radius: 12px; cursor: pointer;">Save shift time</button>
+            <button onClick="{{ savePreset }}" style="flex: 2; padding: 13px; font-size: 14px; font-weight: 700; color: white; background: oklch(58% 0.15 35); border: none; border-radius: 12px; cursor: pointer;">{{ presetFormSaveLabel }}</button>
           </div>
         </div>
       </div>
@@ -617,7 +741,7 @@
     <sc-if value="{{ showPositionForm }}" hint-placeholder-val="{{ false }}">
       <div style="position: absolute; inset: 0; background: oklch(20% 0.02 50 / 0.45); display: flex; align-items: center; justify-content: center; z-index: 30; padding: 24px;">
         <div style="background: var(--card-bg); border-radius: 18px; padding: 24px; width: 100%;">
-          <div style="font-weight: 800; font-size: 16px; margin-bottom: 4px;">Add a position</div>
+          <div style="font-weight: 800; font-size: 16px; margin-bottom: 4px;">{{ positionFormTitle }}</div>
           <div style="font-size: 13px; color: var(--muted); margin-bottom: 14px;">Save a position so you can pick it from the list next time.</div>
 
           <div style="font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px;">Position name</div>
@@ -628,7 +752,27 @@
 
           <div style="display: flex; gap: 10px;">
             <button onClick="{{ closePositionForm }}" style="flex: 1; padding: 13px; font-size: 14px; font-weight: 700; border-radius: 12px; border: 2px solid var(--border); background: var(--card-bg); cursor: pointer;">Cancel</button>
-            <button onClick="{{ savePositionPreset }}" style="flex: 2; padding: 13px; font-size: 14px; font-weight: 700; color: white; background: oklch(58% 0.15 35); border: none; border-radius: 12px; cursor: pointer;">Save position</button>
+            <button onClick="{{ savePositionPreset }}" style="flex: 2; padding: 13px; font-size: 14px; font-weight: 700; color: white; background: oklch(58% 0.15 35); border: none; border-radius: 12px; cursor: pointer;">{{ positionFormSaveLabel }}</button>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ showLocationForm }}" hint-placeholder-val="{{ false }}">
+      <div style="position: absolute; inset: 0; background: oklch(20% 0.02 50 / 0.45); display: flex; align-items: center; justify-content: center; z-index: 30; padding: 24px;">
+        <div style="background: var(--card-bg); border-radius: 18px; padding: 24px; width: 100%;">
+          <div style="font-weight: 800; font-size: 16px; margin-bottom: 4px;">{{ locationFormTitle }}</div>
+          <div style="font-size: 13px; color: var(--muted); margin-bottom: 14px;">e.g. a job, business, or store you schedule for.</div>
+
+          <div style="font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px;">Location name</div>
+          <input type="text" placeholder="e.g. Tim Hortons" value="{{ locationFormName }}" onChange="{{ onLocationFormNameChange }}" style="width: 100%; padding: 12px 14px; font-size: 14px; border-radius: 10px; border: 2px solid var(--border); margin-bottom: 12px; color: var(--text);" />
+          <sc-if value="{{ locationFormError }}" hint-placeholder-val="{{ false }}">
+            <div style="color: var(--danger); font-size: 13px; font-weight: 700; margin-bottom: 10px;">{{ locationFormError }}</div>
+          </sc-if>
+
+          <div style="display: flex; gap: 10px;">
+            <button onClick="{{ closeLocationForm }}" style="flex: 1; padding: 13px; font-size: 14px; font-weight: 700; border-radius: 12px; border: 2px solid var(--border); background: var(--card-bg); cursor: pointer;">Cancel</button>
+            <button onClick="{{ saveLocationForm }}" style="flex: 2; padding: 13px; font-size: 14px; font-weight: 700; color: white; background: oklch(58% 0.15 35); border: none; border-radius: 12px; cursor: pointer;">Save</button>
           </div>
         </div>
       </div>
@@ -658,6 +802,23 @@
               <div style="color: var(--danger); font-size: 12px; font-weight: 700; margin-bottom: 8px;">{{ personFormPasscodeError }}</div>
             </sc-if>
             <div style="font-size: 12px; color: var(--muted); margin-bottom: 14px; line-height: 1.4;">Give them this code to sign in the first time — they'll be asked to set their own right after.</div>
+          </sc-if>
+
+          <sc-if value="{{ hasLocations }}" hint-placeholder-val="{{ false }}">
+            <div style="font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px;">Works at</div>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;">
+              <sc-for list="{{ personFormLocationOptions }}" as="loc" hint-placeholder-count="1">
+                <button onClick="{{ loc.onClick }}" style="{{ loc.style }}">{{ loc.label }}</button>
+              </sc-for>
+            </div>
+            <sc-if value="{{ personFormIsAdmin }}" hint-placeholder-val="{{ false }}">
+              <div style="font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px;">Manages (as admin)</div>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;">
+                <sc-for list="{{ personFormAdminLocationOptions }}" as="loc" hint-placeholder-count="1">
+                  <button onClick="{{ loc.onClick }}" style="{{ loc.style }}">{{ loc.label }}</button>
+                </sc-for>
+              </div>
+            </sc-if>
           </sc-if>
 
           <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 2px; margin-bottom: 18px;">
@@ -727,8 +888,6 @@
       </div>
     </sc-if>
 
-
-
   </div>
 </div>
 
@@ -749,9 +908,26 @@ const THEME_VARS = {
   dark: { '--page-bg': 'oklch(18% 0.02 50)', '--card-bg': 'oklch(24% 0.015 50)', '--surface': 'oklch(30% 0.015 50)', '--surface2': 'oklch(27% 0.015 50)', '--border': 'oklch(38% 0.02 50)', '--text': 'oklch(93% 0.01 60)', '--muted': 'oklch(68% 0.02 60)', '--accent-soft': 'oklch(32% 0.08 35)', '--accent-text': 'oklch(85% 0.1 35)', '--danger': 'oklch(70% 0.16 25)' },
 };
 
-const WEEKDAY_LABELS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const WEEKDAY_LABELS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FULL_WEEKDAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+const APP_VERSION = '2.1.0';
+const CHANGELOG = [
+  {
+    version: '2.1.0', title: 'Multiple jobs & better scheduling', date: 'Aug 2026',
+    items: [
+      "Schedulers can now add more than one job/location (like a second workplace), and everyone can filter the schedule and People list by which one they're looking at",
+      'Each person can be assigned to one or more locations, and schedulers can be limited to just the locations they manage',
+      'See total scheduled hours for the week (Monday–Sunday), for everyone or one person at a time',
+      'For schedulers: saved shift times and positions can now be edited directly, dragged to reorder, or sorted A–Z, by time, or by when they were added',
+      "For schedulers: when scheduling more than one person at once, you can switch between them without losing what you've already entered",
+      'The day view now shows "Today", "Tomorrow", or "Yesterday" instead of always saying "Today"',
+      'When two shifts start at the same time, the shorter one now shows first',
+      'The scheduling week now runs Monday through Sunday to match how shifts are actually given out',
+    ],
+  },
+];
 
 class Component extends DCLogic {
   constructor(props) {
@@ -779,6 +955,7 @@ class Component extends DCLogic {
       activeTab: 'schedule',
       view: 'day',
       personFilter: 'all',
+      locationFilter: 'all',
       weekAnchor: this.startOfWeek(today),
       monthAnchor: today,
       selectedDay: this.iso(today),
@@ -786,23 +963,27 @@ class Component extends DCLogic {
       people: [],
       shifts: [],
       pendingChanges: [],
+      locations: [],
 
       showPersonForm: false, editingPersonId: null,
       personFormName: '', personFormAccess: 'viewer', personFormCanShift: false, personFormPasscode: '', personFormPasscodeError: '',
+      personFormLocationIds: [], personFormAdminLocationIds: [],
 
       notifPrefs: { changes: true, newShift: true, reminder: false },
 
       showShiftForm: false, editingShiftId: null,
-      formPersonId: null, formDate: this.iso(today), formStart: '09:00', formEnd: '17:00', formRole: '', formNotes: '',
-      formRows: [], expandedRowId: null,
+      formPersonId: null, formDate: this.iso(today), formStart: '09:00', formEnd: '17:00', formRole: '', formNotes: '', formLocationId: '',
+      formRows: [], expandedRowId: null, formDrafts: {},
 
       viewportWidth: (typeof window !== 'undefined' && window.innerWidth) || 400,
 
       shiftPresets: [],
-      showPresetForm: false, presetFormRowId: null, presetFormLabel: '', presetFormStart: '09:00', presetFormEnd: '17:00', presetFormError: '',
+      showPresetForm: false, presetFormRowId: null, presetEditingId: null, presetFormLabel: '', presetFormStart: '09:00', presetFormEnd: '17:00', presetFormError: '',
 
       positionPresets: [],
-      showPositionForm: false, positionFormRowId: null, positionFormLabel: '', positionFormError: '',
+      showPositionForm: false, positionFormRowId: null, positionEditingId: null, positionFormLabel: '', positionFormError: '',
+
+      showLocationForm: false, editingLocationId: null, locationFormName: '', locationFormError: '',
 
       notifyTemplates: {
         addTitle: 'Schedule added',
@@ -817,6 +998,7 @@ class Component extends DCLogic {
 
       theme: (typeof localStorage !== 'undefined' && localStorage.getItem('shiftSyncTheme')) || 'light',
       settingsSection: null,
+      seenVersion: (typeof localStorage !== 'undefined' && localStorage.getItem('shiftSyncSeenVersion')) || '',
     };
   }
 
@@ -825,8 +1007,15 @@ class Component extends DCLogic {
     try { localStorage.setItem('shiftSyncTheme', theme); } catch (e) {}
     return { theme };
   });
-  goSettingsSection = (section) => this.setState({ settingsSection: section });
+  goSettingsSection = (section) => {
+    this.setState({ settingsSection: section });
+    if (section === 'whatsnew') this.markVersionSeen();
+  };
   backToSettingsMenu = () => this.setState({ settingsSection: null });
+  markVersionSeen = () => {
+    try { localStorage.setItem('shiftSyncSeenVersion', APP_VERSION); } catch (e) {}
+    this.setState({ seenVersion: APP_VERSION });
+  };
 
   NOTIFY_RELAY_URL = 'https://shift-sync-notify.accounts-558.workers.dev/';
 
@@ -907,6 +1096,7 @@ class Component extends DCLogic {
           people,
           shifts: data.shifts || [],
           pendingChanges: data.pendingChanges || [],
+          locations: data.locations || [],
           notifPrefs: data.notifPrefs || this.state.notifPrefs,
           shiftPresets: data.shiftPresets || [],
           positionPresets: data.positionPresets || [],
@@ -927,11 +1117,11 @@ class Component extends DCLogic {
   pushSnapshot(s) {
     if (!window.__shiftSyncDb) return;
     window.__shiftSyncDb.save({
-      people: s.people, shifts: s.shifts, pendingChanges: s.pendingChanges,
+      people: s.people, shifts: s.shifts, pendingChanges: s.pendingChanges, locations: s.locations,
       notifPrefs: s.notifPrefs, shiftPresets: s.shiftPresets,
       positionPresets: s.positionPresets, notifyTemplates: s.notifyTemplates,
     });
-    this.lastSynced = JSON.stringify(['people', 'shifts', 'pendingChanges', 'notifPrefs', 'shiftPresets', 'positionPresets', 'notifyTemplates'].map(k => s[k]));
+    this.lastSynced = JSON.stringify(['people', 'shifts', 'pendingChanges', 'locations', 'notifPrefs', 'shiftPresets', 'positionPresets', 'notifyTemplates'].map(k => s[k]));
   }
 
   handleResize = () => this.setState({ viewportWidth: window.innerWidth });
@@ -995,7 +1185,7 @@ class Component extends DCLogic {
     this.pushToRemote();
   }
   snapshotKeys() {
-    const keys = ['people', 'shifts', 'pendingChanges', 'notifPrefs', 'shiftPresets', 'positionPresets', 'notifyTemplates'];
+    const keys = ['people', 'shifts', 'pendingChanges', 'locations', 'notifPrefs', 'shiftPresets', 'positionPresets', 'notifyTemplates'];
     return JSON.stringify(keys.map(k => this.state[k]));
   }
 
@@ -1003,32 +1193,60 @@ class Component extends DCLogic {
   parseIso(s) { const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); }
   addDays(d,n) { const r=new Date(d); r.setDate(r.getDate()+n); return r; }
   addMonths(d,n) { const r=new Date(d); r.setMonth(r.getMonth()+n); return r; }
-  startOfWeek(d) { const r=new Date(d); r.setDate(r.getDate() - r.getDay()); r.setHours(0,0,0,0); return r; }
+  startOfWeek(d) { const r=new Date(d); const day=r.getDay(); r.setDate(r.getDate() - (day===0?6:day-1)); r.setHours(0,0,0,0); return r; }
   formatTime(t) { const [h,m]=t.split(':').map(Number); const period=h>=12?'PM':'AM'; let hh=h%12; if(hh===0) hh=12; return `${hh}:${String(m).padStart(2,'0')} ${period}`; }
+  minutesForShift(sh) { const [sh1,sm]=sh.start.split(':').map(Number); const [eh,em]=sh.end.split(':').map(Number); let m=(eh*60+em)-(sh1*60+sm); if(m<0) m+=24*60; return m; }
   hoursLabel(start,end) { const [sh,sm]=start.split(':').map(Number); const [eh,em]=end.split(':').map(Number); let mins=(eh*60+em)-(sh*60+sm); if(mins<0) mins+=24*60; const hrs=mins/60; return Number.isInteger(hrs) ? `${hrs} hrs` : `${hrs.toFixed(1)} hrs`; }
+  formatHoursTotal(mins) { const hrs = mins / 60; return Number.isInteger(hrs) ? `${hrs} hrs` : `${hrs.toFixed(1)} hrs`; }
 
   personById(id) { return this.state.people.find(p => p.id === id) || { name: 'Unknown', color: MUTED }; }
+  locationById(id) { return this.state.locations.find(l => l.id === id); }
   nextColor() { return PALETTE[this.state.people.length % PALETTE.length]; }
   currentAdmin() { return this.state.currentAdminId ? this.personById(this.state.currentAdminId) : null; }
   isPrimaryCurrent() { const a = this.currentAdmin(); return !!(a && a.isPrimary); }
 
+  getPersonLocationIds(p) { return (p.locationIds && p.locationIds.length) ? p.locationIds : this.state.locations.map(l => l.id); }
+  personWorksAtLocation(p, locId) { if (!this.state.locations.length || locId === 'all') return true; return this.getPersonLocationIds(p).includes(locId); }
+  canAdminLocation(admin, locId) {
+    if (!admin) return false;
+    if (admin.isPrimary) return true;
+    if (!locId) return true;
+    if (!admin.adminLocationIds || !admin.adminLocationIds.length) return true;
+    return admin.adminLocationIds.includes(locId);
+  }
+
+  weeklyTotalMinutes(personIdOrAll, weekStartDate) {
+    let total = 0;
+    for (let i = 0; i < 7; i++) {
+      const iso = this.iso(this.addDays(weekStartDate, i));
+      this.state.shifts.filter(sh => sh.date === iso
+        && (personIdOrAll === 'all' || sh.personId === personIdOrAll)
+        && (this.state.locationFilter === 'all' || !sh.locationId || sh.locationId === this.state.locationFilter)
+      ).forEach(sh => total += this.minutesForShift(sh));
+    }
+    return total;
+  }
+
   getShiftsForDate(iso) {
     const isAdmin = !!this.state.currentAdminId;
+    const admin = this.currentAdmin();
     return this.state.shifts
       .filter(s => s.date === iso)
       .filter(s => this.state.personFilter === 'all' || s.personId === this.state.personFilter)
-      .sort((a,b) => a.start.localeCompare(b.start))
+      .filter(s => this.state.locationFilter === 'all' || !s.locationId || s.locationId === this.state.locationFilter)
+      .sort((a,b) => a.start.localeCompare(b.start) || a.end.localeCompare(b.end))
       .map(s => {
         const person = this.personById(s.personId);
+        const loc = s.locationId ? this.locationById(s.locationId) : null;
         return {
           id: s.id,
           personName: person.name,
-          roleText: s.role,
+          roleText: loc ? `${s.role} · ${loc.name}` : s.role,
           timeText: `${this.formatTime(s.start)} – ${this.formatTime(s.end)}`,
           hoursText: this.hoursLabel(s.start, s.end),
           notes: s.notes,
           hasNotes: !!s.notes,
-          canEdit: isAdmin,
+          canEdit: isAdmin && this.canAdminLocation(admin, s.locationId),
           cardStyle: { background: 'var(--surface2)', borderRadius: '14px', padding: '14px', marginBottom: '10px', borderLeft: `4px solid ${person.color}` },
           onEdit: () => this.openEditShift(s.id),
           onDelete: () => this.deleteShift(s.id),
@@ -1104,6 +1322,7 @@ class Component extends DCLogic {
   goTab = (tab) => this.setState({ activeTab: tab, settingsSection: tab === 'settings' ? null : null });
   setView = (view) => this.setState({ view });
   setPersonFilter = (id) => this.setState({ personFilter: id });
+  setLocationFilter = (id) => this.setState({ locationFilter: id, personFilter: 'all' });
 
   prevDay = () => this.setState(s => ({ selectedDay: this.iso(this.addDays(this.parseIso(s.selectedDay), -1)) }));
   nextDay = () => this.setState(s => ({ selectedDay: this.iso(this.addDays(this.parseIso(s.selectedDay), 1)) }));
@@ -1116,31 +1335,83 @@ class Component extends DCLogic {
   thisMonth = () => { const t = new Date(); this.setState({ monthAnchor: t, selectedDay: this.iso(t) }); };
   selectMonthDay = (iso) => this.setState({ selectedDay: iso });
 
+  // ---- Locations ----
+  openAddLocation = () => this.setState({ showLocationForm: true, editingLocationId: null, locationFormName: '', locationFormError: '' });
+  openEditLocation = (id) => { const l = this.locationById(id); if (!l) return; this.setState({ showLocationForm: true, editingLocationId: id, locationFormName: l.name, locationFormError: '' }); };
+  closeLocationForm = () => this.setState({ showLocationForm: false });
+  locationFormNameChange = (e) => this.setState({ locationFormName: e.target.value, locationFormError: '' });
+  saveLocationForm = () => {
+    const name = this.state.locationFormName.trim();
+    if (!name) { this.setState({ locationFormError: 'Enter a location name.' }); return; }
+    this.setState(s => {
+      let locations;
+      if (s.editingLocationId) locations = s.locations.map(l => l.id === s.editingLocationId ? { ...l, name } : l);
+      else locations = [...s.locations, { id: this.uid('loc'), name, color: PALETTE[s.locations.length % PALETTE.length] }];
+      this.pushSnapshot({ ...s, locations });
+      return { locations, showLocationForm: false };
+    });
+  };
+  removeLocation = (id) => this.setState(s => {
+    const locations = s.locations.filter(l => l.id !== id);
+    const people = s.people.map(p => ({ ...p, locationIds: (p.locationIds || []).filter(x => x !== id), adminLocationIds: (p.adminLocationIds || []).filter(x => x !== id) }));
+    const next = { ...s, locations, people };
+    this.pushSnapshot(next);
+    return { locations, people, locationFilter: s.locationFilter === id ? 'all' : s.locationFilter };
+  });
+
   // ---- Shift form ----
+  buildLocationOptions() {
+    const s = this.state;
+    const admin = this.currentAdmin();
+    const allowed = s.locations.filter(l => this.canAdminLocation(admin, l.id));
+    return [{ value: '', label: 'No specific location' }].concat(allowed.map(l => ({ value: l.id, label: l.name })));
+  }
+
   openAddShift = () => {
     const anchor = this.state.selectedDay;
     const firstPerson = this.state.people.find(p => p.canHaveShifts);
-    const row = { id: this.uid('row'), date: anchor, start: '09:00', end: '17:00', role: '', notes: '' };
-    this.setState({ showShiftForm: true, editingShiftId: null, formPersonId: firstPerson ? firstPerson.id : null, formRows: [row], expandedRowId: row.id });
+    const row = { id: this.uid('row'), date: anchor, start: '09:00', end: '17:00', role: '', notes: '', locationId: '' };
+    this.setState({ showShiftForm: true, editingShiftId: null, formPersonId: firstPerson ? firstPerson.id : null, formRows: [row], expandedRowId: row.id, formDrafts: {} });
   };
   openEditShift = (id) => {
     const s = this.state.shifts.find(x => x.id === id);
     if (!s) return;
-    this.setState({ showShiftForm: true, editingShiftId: id, formPersonId: s.personId, formDate: s.date, formStart: s.start, formEnd: s.end, formRole: s.role, formNotes: s.notes });
+    this.setState({ showShiftForm: true, editingShiftId: id, formPersonId: s.personId, formDate: s.date, formStart: s.start, formEnd: s.end, formRole: s.role, formNotes: s.notes, formLocationId: s.locationId || '' });
   };
-  closeForm = () => this.setState({ showShiftForm: false });
-  setFormPerson = (id) => this.setState({ formPersonId: id });
+  closeForm = () => this.setState({ showShiftForm: false, formDrafts: {} });
+  setFormPerson = (id) => {
+    if (id === this.state.formPersonId) return;
+    this.setState(s => {
+      const drafts = { ...s.formDrafts, [s.formPersonId]: { rows: s.formRows, expandedRowId: s.expandedRowId } };
+      let rows, expandedRowId;
+      if (drafts[id]) {
+        rows = drafts[id].rows; expandedRowId = drafts[id].expandedRowId;
+      } else {
+        const dates = s.formRows.map(r => r.date).filter(Boolean);
+        const existing = dates.map(d => s.shifts.find(sh => sh.personId === id && sh.date === d)).filter(Boolean);
+        if (existing.length) {
+          rows = existing.map(sh => ({ id: this.uid('row'), date: sh.date, start: sh.start, end: sh.end, role: sh.role, notes: sh.notes, locationId: sh.locationId || '', existingShiftId: sh.id }));
+        } else {
+          const anchorDate = (s.formRows[0] && s.formRows[0].date) || s.selectedDay;
+          rows = [{ id: this.uid('row'), date: anchorDate, start: '09:00', end: '17:00', role: '', notes: '', locationId: '' }];
+        }
+        expandedRowId = rows[0].id;
+      }
+      return { formPersonId: id, formRows: rows, expandedRowId, formDrafts: drafts };
+    });
+  };
   formDateChange = (e) => this.setState({ formDate: e.target.value });
   formStartChange = (e) => this.setState({ formStart: e.target.value });
   formEndChange = (e) => this.setState({ formEnd: e.target.value });
   formRoleChange = (e) => this.setState({ formRole: e.target.value });
   formNotesChange = (e) => this.setState({ formNotes: e.target.value });
+  formLocationChange = (e) => this.setState({ formLocationId: e.target.value });
 
   addFormRow = () => {
     this.setState(s => {
       const last = s.formRows[s.formRows.length - 1];
       const nextDate = last ? this.iso(this.addDays(this.parseIso(last.date), 1)) : this.iso(new Date());
-      const row = { id: this.uid('row'), date: nextDate, start: last ? last.start : '09:00', end: last ? last.end : '17:00', role: last ? last.role : '', notes: '' };
+      const row = { id: this.uid('row'), date: nextDate, start: last ? last.start : '09:00', end: last ? last.end : '17:00', role: last ? last.role : '', notes: '', locationId: last ? (last.locationId || '') : '' };
       return { formRows: [...s.formRows, row], expandedRowId: row.id };
     });
   };
@@ -1156,23 +1427,63 @@ class Component extends DCLogic {
     if (preset) this.setState(s => ({ formRows: s.formRows.map(r => r.id === rowId ? { ...r, start: preset.start, end: preset.end } : r) }));
   };
 
-  openPresetForm = (rowId) => this.setState({ showPresetForm: true, presetFormRowId: rowId, presetFormLabel: '', presetFormStart: '09:00', presetFormEnd: '17:00', presetFormError: '' });
-  closePresetForm = () => this.setState({ showPresetForm: false });
+  openPresetForm = (rowId) => this.setState({ showPresetForm: true, presetFormRowId: rowId, presetEditingId: null, presetFormLabel: '', presetFormStart: '09:00', presetFormEnd: '17:00', presetFormError: '' });
+  openPresetEditor = (id) => {
+    const p = this.state.shiftPresets.find(x => x.id === id);
+    if (!p) return;
+    this.setState({ showPresetForm: true, presetFormRowId: null, presetEditingId: id, presetFormLabel: p.label, presetFormStart: p.start, presetFormEnd: p.end, presetFormError: '' });
+  };
+  closePresetForm = () => this.setState({ showPresetForm: false, presetEditingId: null });
   presetFormLabelChange = (e) => this.setState({ presetFormLabel: e.target.value, presetFormError: '' });
   presetFormStartChange = (e) => this.setState({ presetFormStart: e.target.value, presetFormError: '' });
   presetFormEndChange = (e) => this.setState({ presetFormEnd: e.target.value, presetFormError: '' });
   savePreset = () => {
-    const { presetFormStart, presetFormEnd, presetFormRowId } = this.state;
+    const { presetFormStart, presetFormEnd, presetFormRowId, presetEditingId } = this.state;
     if (!presetFormStart || !presetFormEnd) { this.setState({ presetFormError: 'Enter both a start and end time.' }); return; }
     const label = this.state.presetFormLabel.trim() || `${this.formatTime(presetFormStart)} – ${this.formatTime(presetFormEnd)}`;
-    const preset = { id: this.uid('pre'), label, start: presetFormStart, end: presetFormEnd };
-    this.setState(s => ({
-      shiftPresets: [...s.shiftPresets, preset],
-      formRows: presetFormRowId ? s.formRows.map(r => r.id === presetFormRowId ? { ...r, start: preset.start, end: preset.end } : r) : s.formRows,
-      showPresetForm: false,
-    }));
+    if (presetEditingId) {
+      this.setState(s => {
+        const shiftPresets = s.shiftPresets.map(p => p.id === presetEditingId ? { ...p, label, start: presetFormStart, end: presetFormEnd } : p);
+        this.pushSnapshot({ ...s, shiftPresets });
+        return { shiftPresets, showPresetForm: false, presetEditingId: null };
+      });
+      return;
+    }
+    const preset = { id: this.uid('pre'), label, start: presetFormStart, end: presetFormEnd, createdAt: Date.now() };
+    this.setState(s => {
+      const shiftPresets = [...s.shiftPresets, preset];
+      this.pushSnapshot({ ...s, shiftPresets });
+      return {
+        shiftPresets,
+        formRows: presetFormRowId ? s.formRows.map(r => r.id === presetFormRowId ? { ...r, start: preset.start, end: preset.end } : r) : s.formRows,
+        showPresetForm: false,
+      };
+    });
   };
-  removePreset = (id) => this.setState(s => ({ shiftPresets: s.shiftPresets.filter(p => p.id !== id) }));
+  removePreset = (id) => this.setState(s => { const shiftPresets = s.shiftPresets.filter(p => p.id !== id); this.pushSnapshot({ ...s, shiftPresets }); return { shiftPresets }; });
+  sortPresetsBy = (mode) => this.setState(s => {
+    const arr = [...s.shiftPresets];
+    if (mode === 'alpha') arr.sort((a, b) => a.label.localeCompare(b.label));
+    else if (mode === 'time') arr.sort((a, b) => a.start.localeCompare(b.start));
+    else if (mode === 'added') arr.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+    this.pushSnapshot({ ...s, shiftPresets: arr });
+    return { shiftPresets: arr };
+  });
+  presetDragStart = (idx) => () => { this._dragPresetIdx = idx; };
+  presetDragOver = () => (e) => { e.preventDefault(); };
+  presetDrop = (idx) => (e) => {
+    e.preventDefault();
+    const from = this._dragPresetIdx;
+    this._dragPresetIdx = null;
+    if (from == null || from === idx) return;
+    this.setState(s => {
+      const arr = [...s.shiftPresets];
+      const [item] = arr.splice(from, 1);
+      arr.splice(idx, 0, item);
+      this.pushSnapshot({ ...s, shiftPresets: arr });
+      return { shiftPresets: arr };
+    });
+  };
 
   applyPositionTo = (rowId) => (e) => {
     const val = e.target.value;
@@ -1180,22 +1491,62 @@ class Component extends DCLogic {
     if (rowId === 'single') this.setState({ formRole: val });
     else this.setState(s => ({ formRows: s.formRows.map(r => r.id === rowId ? { ...r, role: val } : r) }));
   };
-  openPositionForm = (rowId) => this.setState({ showPositionForm: true, positionFormRowId: rowId, positionFormLabel: '', positionFormError: '' });
-  closePositionForm = () => this.setState({ showPositionForm: false });
+  openPositionForm = (rowId) => this.setState({ showPositionForm: true, positionFormRowId: rowId, positionEditingId: null, positionFormLabel: '', positionFormError: '' });
+  openPositionEditor = (id) => {
+    const p = this.state.positionPresets.find(x => x.id === id);
+    if (!p) return;
+    this.setState({ showPositionForm: true, positionFormRowId: null, positionEditingId: id, positionFormLabel: p.label, positionFormError: '' });
+  };
+  closePositionForm = () => this.setState({ showPositionForm: false, positionEditingId: null });
   positionFormLabelChange = (e) => this.setState({ positionFormLabel: e.target.value, positionFormError: '' });
   savePositionPreset = () => {
     const label = this.state.positionFormLabel.trim();
     if (!label) { this.setState({ positionFormError: 'Enter a position name.' }); return; }
     const rowId = this.state.positionFormRowId;
-    const preset = { id: this.uid('pos'), label };
-    this.setState(s => ({
-      positionPresets: [...s.positionPresets, preset],
-      formRole: rowId === 'single' ? label : s.formRole,
-      formRows: (rowId && rowId !== 'single') ? s.formRows.map(r => r.id === rowId ? { ...r, role: label } : r) : s.formRows,
-      showPositionForm: false,
-    }));
+    const { positionEditingId } = this.state;
+    if (positionEditingId) {
+      this.setState(s => {
+        const positionPresets = s.positionPresets.map(p => p.id === positionEditingId ? { ...p, label } : p);
+        this.pushSnapshot({ ...s, positionPresets });
+        return { positionPresets, showPositionForm: false, positionEditingId: null };
+      });
+      return;
+    }
+    const preset = { id: this.uid('pos'), label, createdAt: Date.now() };
+    this.setState(s => {
+      const positionPresets = [...s.positionPresets, preset];
+      this.pushSnapshot({ ...s, positionPresets });
+      return {
+        positionPresets,
+        formRole: rowId === 'single' ? label : s.formRole,
+        formRows: (rowId && rowId !== 'single') ? s.formRows.map(r => r.id === rowId ? { ...r, role: label } : r) : s.formRows,
+        showPositionForm: false,
+      };
+    });
   };
-  removePositionPreset = (id) => this.setState(s => ({ positionPresets: s.positionPresets.filter(p => p.id !== id) }));
+  removePositionPreset = (id) => this.setState(s => { const positionPresets = s.positionPresets.filter(p => p.id !== id); this.pushSnapshot({ ...s, positionPresets }); return { positionPresets }; });
+  sortPositionsBy = (mode) => this.setState(s => {
+    const arr = [...s.positionPresets];
+    if (mode === 'alpha') arr.sort((a, b) => a.label.localeCompare(b.label));
+    else if (mode === 'added') arr.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+    this.pushSnapshot({ ...s, positionPresets: arr });
+    return { positionPresets: arr };
+  });
+  positionDragStart = (idx) => () => { this._dragPositionIdx = idx; };
+  positionDragOver = () => (e) => { e.preventDefault(); };
+  positionDrop = (idx) => (e) => {
+    e.preventDefault();
+    const from = this._dragPositionIdx;
+    this._dragPositionIdx = null;
+    if (from == null || from === idx) return;
+    this.setState(s => {
+      const arr = [...s.positionPresets];
+      const [item] = arr.splice(from, 1);
+      arr.splice(idx, 0, item);
+      this.pushSnapshot({ ...s, positionPresets: arr });
+      return { positionPresets: arr };
+    });
+  };
 
   niceDate(iso) { const d = this.parseIso(iso); return `${MONTH_NAMES[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`; }
   niceDateRange(datesSorted) {
@@ -1220,8 +1571,8 @@ class Component extends DCLogic {
     const isPrimary = this.isPrimaryCurrent();
 
     if (editingShiftId) {
-      const { formDate, formStart, formEnd, formRole, formNotes } = this.state;
-      const payload = { personId: formPersonId, date: formDate, start: formStart, end: formEnd, role: formRole || 'Shift', notes: formNotes };
+      const { formDate, formStart, formEnd, formRole, formNotes, formLocationId } = this.state;
+      const payload = { personId: formPersonId, date: formDate, start: formStart, end: formEnd, role: formRole || 'Shift', notes: formNotes, locationId: formLocationId || undefined };
       if (isPrimary) {
         this.setState(s => {
           const next = { ...s, shifts: s.shifts.map(sh => sh.id === editingShiftId ? { ...sh, ...payload } : sh) };
@@ -1244,30 +1595,49 @@ class Component extends DCLogic {
       return;
     }
 
-    const rows = this.state.formRows.filter(r => r.date);
-    if (rows.length === 0) return;
-    const payloads = rows.map(r => ({ personId: formPersonId, date: r.date, start: r.start, end: r.end, role: r.role || 'Shift', notes: r.notes }));
+    const draftsMap = { ...this.state.formDrafts, [this.state.formPersonId]: { rows: this.state.formRows } };
+    const personIds = Object.keys(draftsMap).filter(pid => pid && draftsMap[pid] && draftsMap[pid].rows && draftsMap[pid].rows.filter(r => r.date).length);
+    if (personIds.length === 0) return;
+
+    let allNewShifts = [];
+    let editedPayloadByShiftId = {};
+    let allChanges = [];
+    let allDatesByPerson = {};
+    personIds.forEach(pid => {
+      const rows = draftsMap[pid].rows.filter(r => r.date);
+      allDatesByPerson[pid] = rows.map(r => r.date).sort();
+      rows.forEach(r => {
+        const payload = { personId: pid, date: r.date, start: r.start, end: r.end, role: r.role || 'Shift', notes: r.notes, locationId: r.locationId || undefined };
+        if (r.existingShiftId) {
+          if (isPrimary) editedPayloadByShiftId[r.existingShiftId] = payload;
+          else allChanges.push({ id: this.uid('c'), type: 'edit', targetShiftId: r.existingShiftId, payload, summary: `${this.currentAdmin().name} wants to edit ${this.personById(pid).name}'s shift on ${r.date} (${r.start}–${r.end})` });
+        } else {
+          if (isPrimary) allNewShifts.push({ id: this.uid('s'), ...payload });
+          else allChanges.push({ id: this.uid('c'), type: 'add', targetShiftId: null, payload, summary: `${this.currentAdmin().name} wants to add a shift for ${this.personById(pid).name} on ${r.date} (${r.start}–${r.end})` });
+        }
+      });
+    });
 
     if (isPrimary) {
-      const newShifts = payloads.map(p => ({ id: this.uid('s'), ...p }));
-      const sortedDates = payloads.map(p => p.date).sort();
+      const allDates = [].concat(...Object.values(allDatesByPerson)).sort();
       this.setState(s => {
-        const next = { ...s, shifts: [...s.shifts, ...newShifts] };
+        let shifts = s.shifts.map(sh => editedPayloadByShiftId[sh.id] ? { ...sh, ...editedPayloadByShiftId[sh.id] } : sh);
+        shifts = [...shifts, ...allNewShifts];
+        const next = { ...s, shifts };
         this.pushSnapshot(next);
-        return { shifts: next.shifts, showShiftForm: false, view: 'day', selectedDay: sortedDates[0] };
+        return { shifts, showShiftForm: false, view: 'day', selectedDay: allDates[0], formDrafts: {} };
       });
-      const personName = this.personById(formPersonId).name;
+      const names = personIds.map(pid => this.personById(pid).name).join(' & ');
       const tmpl = this.state.notifyTemplates;
+      const notifyWeekStart = this.startOfWeek(this.parseIso(allDates[0]));
+      const notifyWeekEnd = this.addDays(notifyWeekStart, 6);
       this.promptNotify(
         tmpl.addTitle || 'Schedule added',
-        this.fillTemplate(tmpl.addMessage || "{name}'s schedule from {range} has been posted", { name: personName, range: this.niceDateRange(sortedDates) })
+        this.fillTemplate(tmpl.addMessage || "{name}'s schedule from {range} has been posted", { name: names, range: this.niceDateRange([this.iso(notifyWeekStart), this.iso(notifyWeekEnd)]) })
       );
     } else {
-      const admin = this.currentAdmin();
-      const personName = this.personById(formPersonId).name;
-      const changes = payloads.map(p => ({ id: this.uid('c'), type: 'add', targetShiftId: null, payload: p, summary: `${admin.name} wants to add a shift for ${personName} on ${p.date} (${p.start}–${p.end})` }));
-      this.setState(s => ({ pendingChanges: [...s.pendingChanges, ...changes], showShiftForm: false }));
-      this.flashToast(payloads.length > 1 ? `${payloads.length} shifts sent for approval.` : 'Sent for approval.');
+      this.setState(s => ({ pendingChanges: [...s.pendingChanges, ...allChanges], showShiftForm: false, formDrafts: {} }));
+      this.flashToast(allChanges.length > 1 ? `${allChanges.length} shifts sent for approval.` : 'Sent for approval.');
     }
   };
   deleteShift = (id) => {
@@ -1302,10 +1672,16 @@ class Component extends DCLogic {
   declineChange = (id) => this.setState(s => ({ pendingChanges: s.pendingChanges.filter(c => c.id !== id) }));
 
   // ---- People management ----
-  openAddPerson = () => this.setState({ showPersonForm: true, editingPersonId: null, personFormName: '', personFormAccess: 'viewer', personFormCanShift: false, personFormPasscode: '', personFormPasscodeError: '' });
+  openAddPerson = () => this.setState({
+    showPersonForm: true, editingPersonId: null, personFormName: '', personFormAccess: 'viewer', personFormCanShift: false, personFormPasscode: '', personFormPasscodeError: '',
+    personFormLocationIds: this.state.locations.map(l => l.id), personFormAdminLocationIds: this.state.locations.map(l => l.id),
+  });
   openEditPerson = (id) => {
     const p = this.personById(id);
-    this.setState({ showPersonForm: true, editingPersonId: id, personFormName: p.name, personFormAccess: p.access, personFormCanShift: p.canHaveShifts, personFormPasscode: p.passcode || '', personFormPasscodeError: '' });
+    this.setState({
+      showPersonForm: true, editingPersonId: id, personFormName: p.name, personFormAccess: p.access, personFormCanShift: p.canHaveShifts, personFormPasscode: p.passcode || '', personFormPasscodeError: '',
+      personFormLocationIds: this.getPersonLocationIds(p), personFormAdminLocationIds: (p.adminLocationIds && p.adminLocationIds.length) ? p.adminLocationIds : this.state.locations.map(l => l.id),
+    });
   };
   closePersonForm = () => this.setState({ showPersonForm: false });
   personFormNameChange = (e) => this.setState({ personFormName: e.target.value });
@@ -1313,10 +1689,12 @@ class Component extends DCLogic {
   togglePersonFormCanShift = () => this.setState(s => ({ personFormCanShift: !s.personFormCanShift }));
   personFormPasscodeChange = (e) => this.setState({ personFormPasscode: e.target.value, personFormPasscodeError: '' });
   generatePersonFormPasscode = () => this.setState({ personFormPasscode: String(Math.floor(1000 + Math.random() * 9000)), personFormPasscodeError: '' });
+  togglePersonFormLocation = (id) => this.setState(s => { const has = s.personFormLocationIds.includes(id); return { personFormLocationIds: has ? s.personFormLocationIds.filter(x => x !== id) : [...s.personFormLocationIds, id] }; });
+  togglePersonFormAdminLocation = (id) => this.setState(s => { const has = s.personFormAdminLocationIds.includes(id); return { personFormAdminLocationIds: has ? s.personFormAdminLocationIds.filter(x => x !== id) : [...s.personFormAdminLocationIds, id] }; });
   savePersonForm = () => {
     const name = this.state.personFormName.trim();
     if (!name) return;
-    const { editingPersonId, personFormAccess, personFormCanShift, personFormPasscode } = this.state;
+    const { editingPersonId, personFormAccess, personFormCanShift, personFormPasscode, personFormLocationIds, personFormAdminLocationIds } = this.state;
     if (personFormAccess === 'admin' && !personFormPasscode.trim()) {
       this.setState({ personFormPasscodeError: 'Set a code for this admin.' });
       return;
@@ -1329,6 +1707,8 @@ class Component extends DCLogic {
           ...p, name, access: personFormAccess, canHaveShifts: personFormCanShift,
           passcode: personFormAccess === 'admin' ? personFormPasscode : undefined,
           mustChangePasscode: codeChanged ? true : (p.mustChangePasscode || false),
+          locationIds: personFormLocationIds,
+          adminLocationIds: personFormAccess === 'admin' ? personFormAdminLocationIds : undefined,
         } : p);
         this.pushSnapshot({ ...s, people });
         return { people, showPersonForm: false };
@@ -1338,6 +1718,8 @@ class Component extends DCLogic {
         id: this.uid('p'), name, access: personFormAccess, isPrimary: false, canHaveShifts: personFormCanShift, color: this.nextColor(),
         passcode: personFormAccess === 'admin' ? personFormPasscode : undefined,
         mustChangePasscode: personFormAccess === 'admin',
+        locationIds: personFormLocationIds,
+        adminLocationIds: personFormAccess === 'admin' ? personFormAdminLocationIds : undefined,
       };
       this.setState(s => {
         const people = [...s.people, person];
@@ -1346,7 +1728,7 @@ class Component extends DCLogic {
       });
     }
   };
-  removePerson = (id) => this.setState(s => ({ people: s.people.filter(p => p.id !== id) }));
+  removePerson = (id) => this.setState(s => { const people = s.people.filter(p => p.id !== id); this.pushSnapshot({ ...s, people }); return { people }; });
 
   toggleNotif = (key) => this.setState(s => ({ notifPrefs: { ...s.notifPrefs, [key]: !s.notifPrefs[key] } }));
 
@@ -1383,25 +1765,37 @@ class Component extends DCLogic {
 
     const isAdmin = !!s.currentAdminId;
     const isPrimary = this.isPrimaryCurrent();
+    const admin = this.currentAdmin();
     const today = new Date(); today.setHours(0,0,0,0);
     const todayIso = this.iso(today);
     const shiftPeople = s.people.filter(p => p.canHaveShifts);
+    const visibleShiftPeople = shiftPeople.filter(p => this.personWorksAtLocation(p, s.locationFilter));
 
     const tabBtn = (active) => ({ flex: 1, padding: '14px', textAlign: 'center', border: 'none', background: 'none', cursor: 'pointer', fontSize: '13px', fontWeight: active ? '800' : '600', color: active ? TERRACOTTA : MUTED, borderTop: active ? `2px solid ${TERRACOTTA}` : '2px solid transparent' });
     const segBtn = (active) => ({ flex: 1, padding: '9px', border: 'none', borderRadius: '9px', cursor: 'pointer', fontSize: '13px', fontWeight: '700', background: active ? 'var(--card-bg)' : 'transparent', color: active ? TERRACOTTA : MUTED, boxShadow: active ? '0 1px 4px rgba(0,0,0,0.1)' : 'none' });
+    const chipStyle = (active) => ({ display: 'flex', alignItems: 'center', gap: '6px', padding: '8px 14px', borderRadius: '999px', cursor: 'pointer', fontSize: '13px', fontWeight: '700', border: `2px solid ${active ? TERRACOTTA : BORDER}`, background: active ? 'var(--accent-soft)' : 'var(--card-bg)', color: active ? TERRACOTTA : MUTED });
+
+    const hasLocations = s.locations.length > 0;
+    const locationChips = [{ id: 'all', label: 'All locations' }].concat(s.locations.map(l => ({ id: l.id, label: l.name })))
+      .map(c => ({ ...c, onClick: () => this.setLocationFilter(c.id), style: chipStyle(s.locationFilter === c.id) }));
 
     const personChips = [{ id: 'all', label: 'Everyone', showDot: false, color: null }]
-      .concat(shiftPeople.map(p => ({ id: p.id, label: p.name, showDot: true, color: p.color })))
+      .concat(visibleShiftPeople.map(p => ({ id: p.id, label: p.name, showDot: true, color: p.color })))
       .map(c => ({
         ...c,
         onClick: () => this.setPersonFilter(c.id),
-        style: { display: 'flex', alignItems: 'center', gap: '6px', padding: '8px 14px', borderRadius: '999px', cursor: 'pointer', fontSize: '13px', fontWeight: '700', border: `2px solid ${s.personFilter === c.id ? TERRACOTTA : BORDER}`, background: s.personFilter === c.id ? 'var(--accent-soft)' : 'var(--card-bg)', color: s.personFilter === c.id ? TERRACOTTA : MUTED },
+        style: chipStyle(s.personFilter === c.id),
         dotStyle: { width: '8px', height: '8px', borderRadius: '50%', background: c.color, display: 'inline-block' },
       }));
 
     const dayShifts = this.getShiftsForDate(s.selectedDay);
     const selDayDate = this.parseIso(s.selectedDay);
     const dayLabel = `${FULL_WEEKDAYS[selDayDate.getDay()]}, ${MONTH_NAMES[selDayDate.getMonth()]} ${selDayDate.getDate()}`;
+    const todayForRel = new Date(); todayForRel.setHours(0,0,0,0);
+    const isSelectedToday = s.selectedDay === this.iso(todayForRel);
+    const isSelectedTomorrow = s.selectedDay === this.iso(this.addDays(todayForRel, 1));
+    const isSelectedYesterday = s.selectedDay === this.iso(this.addDays(todayForRel, -1));
+    const dayRelativeLabel = isSelectedToday ? 'Today' : isSelectedTomorrow ? 'Tomorrow' : isSelectedYesterday ? 'Yesterday' : '';
 
     const weekDays = [];
     for (let i = 0; i < 7; i++) {
@@ -1414,6 +1808,18 @@ class Component extends DCLogic {
     }
     const weekEnd = this.addDays(s.weekAnchor, 6);
     const weekRangeLabel = `${MONTH_NAMES[s.weekAnchor.getMonth()].slice(0,3)} ${s.weekAnchor.getDate()} – ${MONTH_NAMES[weekEnd.getMonth()].slice(0,3)} ${weekEnd.getDate()}`;
+
+    const hoursWeekStart = s.view === 'week' ? s.weekAnchor : this.startOfWeek(selDayDate);
+    const hoursWeekEnd = this.addDays(hoursWeekStart, 6);
+    const hoursRangeStr = `${MONTH_NAMES[hoursWeekStart.getMonth()].slice(0,3)} ${hoursWeekStart.getDate()}–${MONTH_NAMES[hoursWeekEnd.getMonth()].slice(0,3)} ${hoursWeekEnd.getDate()}`;
+    let hoursSummaryLabel;
+    if (s.personFilter === 'all') {
+      const parts = visibleShiftPeople.map(p => `${p.name} ${this.formatHoursTotal(this.weeklyTotalMinutes(p.id, hoursWeekStart))}`);
+      hoursSummaryLabel = parts.length ? `${hoursRangeStr} · ${parts.join(' · ')}` : `${hoursRangeStr} · 0 hrs`;
+    } else {
+      hoursSummaryLabel = `${this.personById(s.personFilter).name} · ${hoursRangeStr} · ${this.formatHoursTotal(this.weeklyTotalMinutes(s.personFilter, hoursWeekStart))}`;
+    }
+    const showHoursSummary = (s.view === 'day' || s.view === 'week');
 
     const monthLabel = `${MONTH_NAMES[s.monthAnchor.getMonth()]} ${s.monthAnchor.getFullYear()}`;
     const first = new Date(s.monthAnchor.getFullYear(), s.monthAnchor.getMonth(), 1);
@@ -1441,14 +1847,19 @@ class Component extends DCLogic {
     const selDate2 = this.parseIso(s.selectedDay);
     const selectedDayLabel = `${FULL_WEEKDAYS[selDate2.getDay()]}, ${MONTH_NAMES[selDate2.getMonth()]} ${selDate2.getDate()}`;
 
-    const people = s.people.map(p => ({
-      ...p,
-      dotStyle: { width: '10px', height: '10px', borderRadius: '50%', background: p.color, display: 'inline-block', flexShrink: 0 },
-      summaryLabel: `${p.access === 'admin' ? 'Admin — can edit' : 'Viewer — can see only'}${p.canHaveShifts ? ' · works shifts' : ''}${p.isPrimary ? ' · owner' : ''}${(isPrimary && p.access === 'admin' && p.passcode) ? ' · code: ' + p.passcode + (p.mustChangePasscode ? ' (temp)' : '') : ''}`,
-      canRemove: !p.isPrimary,
-      onEdit: () => this.openEditPerson(p.id),
-      onRemove: () => this.removePerson(p.id),
-    }));
+    const thisWeekStart = this.startOfWeek(new Date());
+    const peopleFiltered = s.people.filter(p => this.personWorksAtLocation(p, s.locationFilter));
+    const people = peopleFiltered.map(p => {
+      const weeklyMins = p.canHaveShifts ? this.weeklyTotalMinutes(p.id, thisWeekStart) : 0;
+      return {
+        ...p,
+        dotStyle: { width: '10px', height: '10px', borderRadius: '50%', background: p.color, display: 'inline-block', flexShrink: 0 },
+        summaryLabel: `${p.access === 'admin' ? 'Admin — can edit' : 'Viewer — can see only'}${p.canHaveShifts ? ' · works shifts' : ''}${p.isPrimary ? ' · owner' : ''}${(isPrimary && p.access === 'admin' && p.passcode) ? ' · code: ' + p.passcode + (p.mustChangePasscode ? ' (temp)' : '') : ''}${p.canHaveShifts ? ' · ' + this.formatHoursTotal(weeklyMins) + ' this week' : ''}`,
+        canRemove: !p.isPrimary,
+        onEdit: () => this.openEditPerson(p.id),
+        onRemove: () => this.removePerson(p.id),
+      };
+    });
 
     const pendingChanges = s.pendingChanges.map(c => ({ ...c, onApprove: () => this.approveChange(c.id), onDecline: () => this.declineChange(c.id) }));
 
@@ -1459,7 +1870,7 @@ class Component extends DCLogic {
     ];
     const notifItems = notifDefs.map(n => { const checked = s.notifPrefs[n.key]; const st = this.buildToggleStyles(checked); return { ...n, onToggle: () => this.toggleNotif(n.key), trackStyle: st.track, thumbStyle: st.thumb }; });
 
-    const formPersonOptions = shiftPeople.map(p => ({ id: p.id, name: p.name, onClick: () => this.setFormPerson(p.id),
+    const formPersonOptions = visibleShiftPeople.map(p => ({ id: p.id, name: p.name, onClick: () => this.setFormPerson(p.id),
       style: { flex: '1 0 auto', padding: '10px 14px', borderRadius: '10px', cursor: 'pointer', fontSize: '13px', fontWeight: '700', border: `2px solid ${s.formPersonId === p.id ? p.color : BORDER}`, background: s.formPersonId === p.id ? 'var(--accent-soft)' : 'var(--card-bg)', color: s.formPersonId === p.id ? p.color : 'inherit' } }));
 
     const profileToggle = this.buildToggleStyles(s.profileWorksShifts);
@@ -1473,12 +1884,14 @@ class Component extends DCLogic {
       .concat(s.positionPresets.map(p => ({ value: p.label, label: p.label })))
       .concat([{ value: '__new__', label: '+ Add new position…' }]);
 
+    const locationOptions = this.buildLocationOptions();
+
     const formRows = s.formRows.map((r, idx) => {
       const isExpanded = s.expandedRowId === r.id || s.formRows.length === 1;
-      let summary = 'New day';
+      let summary = r.existingShiftId ? '✎ Editing' : 'New day';
       if (r.date) {
         const d = this.parseIso(r.date);
-        summary = `${FULL_WEEKDAYS[d.getDay()].slice(0, 3)} ${MONTH_NAMES[d.getMonth()].slice(0, 3)} ${d.getDate()}`;
+        summary = `${r.existingShiftId ? '✎ ' : ''}${FULL_WEEKDAYS[d.getDay()].slice(0, 3)} ${MONTH_NAMES[d.getMonth()].slice(0, 3)} ${d.getDate()}`;
         if (r.start && r.end) summary += ` · ${this.formatTime(r.start)}–${this.formatTime(r.end)}`;
         if (r.role) summary += ` · ${r.role}`;
       }
@@ -1490,6 +1903,7 @@ class Component extends DCLogic {
         end: r.end,
         role: r.role,
         notes: r.notes,
+        locationId: r.locationId || '',
         canRemove: s.formRows.length > 1,
         isExpanded,
         summary,
@@ -1499,16 +1913,53 @@ class Component extends DCLogic {
         onEndChange: this.rowFieldChange(r.id, 'end'),
         onRoleChange: this.rowFieldChange(r.id, 'role'),
         onNotesChange: this.rowFieldChange(r.id, 'notes'),
+        onLocationChange: this.rowFieldChange(r.id, 'locationId'),
         onPresetChange: this.applyPresetToRow(r.id),
         onPositionChange: this.applyPositionTo(r.id),
         onRemove: (e) => { e.stopPropagation(); this.removeFormRow(r.id); },
         presetOptions: presetSelectOptions,
         positionOptions: positionSelectOptions,
+        locationOptions,
       };
     });
     const saveShiftBatchLabel = isPrimary
       ? (formRows.length > 1 ? `Save ${formRows.length} shifts` : 'Save shift')
       : (formRows.length > 1 ? `Submit ${formRows.length} for approval` : 'Submit for approval');
+
+    const personFormLocationOptions = s.locations.map(l => ({
+      id: l.id, label: l.name,
+      onClick: () => this.togglePersonFormLocation(l.id),
+      style: chipStyle(s.personFormLocationIds.includes(l.id)),
+    }));
+    const personFormAdminLocationOptions = s.locations.map(l => ({
+      id: l.id, label: l.name,
+      onClick: () => this.togglePersonFormAdminLocation(l.id),
+      style: chipStyle(s.personFormAdminLocationIds.includes(l.id)),
+    }));
+
+    const locationList = s.locations.map(l => ({
+      ...l,
+      dotStyle: { width: '10px', height: '10px', borderRadius: '50%', background: l.color, display: 'inline-block', flexShrink: 0 },
+      onEdit: () => this.openEditLocation(l.id),
+      onRemove: () => this.removeLocation(l.id),
+    }));
+
+    const presetList = s.shiftPresets.map((p, idx) => ({
+      ...p,
+      onRemove: () => this.removePreset(p.id),
+      onEdit: () => this.openPresetEditor(p.id),
+      onDragStart: this.presetDragStart(idx),
+      onDragOver: this.presetDragOver(idx),
+      onDrop: this.presetDrop(idx),
+    }));
+    const positionPresetList = s.positionPresets.map((p, idx) => ({
+      ...p,
+      onRemove: () => this.removePositionPreset(p.id),
+      onEdit: () => this.openPositionEditor(p.id),
+      onDragStart: this.positionDragStart(idx),
+      onDragOver: this.positionDragOver(idx),
+      onDrop: this.positionDrop(idx),
+    }));
 
     return {
       cardStyle, themeStyle, sheetOverlayStyle, sheetPanelStyle, sheetPanelStyleAuto, weekGridStyle,
@@ -1533,13 +1984,15 @@ class Component extends DCLogic {
 
       noShiftPeople: shiftPeople.length === 0,
       hasShiftPeople: shiftPeople.length > 0,
+      hasLocations, locationChips,
 
       viewIsDay: s.view === 'day', viewIsWeek: s.view === 'week', viewIsMonth: s.view === 'month',
       setViewDay: () => this.setView('day'), setViewWeek: () => this.setView('week'), setViewMonth: () => this.setView('month'),
       dayTabStyle: segBtn(s.view === 'day'), weekTabStyle: segBtn(s.view === 'week'), monthTabStyle: segBtn(s.view === 'month'),
 
       personChips,
-      dayLabel, dayShifts, dayShiftsEmpty: dayShifts.length === 0,
+      showHoursSummary, hoursSummaryLabel,
+      dayLabel, isSelectedToday, isNotSelectedToday: !isSelectedToday, dayRelativeLabel, showDayRelativeLabel: !!dayRelativeLabel, dayShifts, dayShiftsEmpty: dayShifts.length === 0,
       prevDay: this.prevDay, nextDay: this.nextDay, todayDay: this.todayDay,
       weekRangeLabel, weekDays,
       prevWeek: this.prevWeek, nextWeek: this.nextWeek, thisWeek: this.thisWeek,
@@ -1564,9 +2017,37 @@ class Component extends DCLogic {
       pushUnsupportedReason: s.pushUnsupportedReason || '',
       onLogout: this.logout,
       noPresets: s.shiftPresets.length === 0,
-      presetList: s.shiftPresets.map(p => ({ ...p, onRemove: () => this.removePreset(p.id) })),
+      hasPresets: s.shiftPresets.length > 0,
+      presetList,
+      sortPresetsAlpha: () => this.sortPresetsBy('alpha'),
+      sortPresetsTime: () => this.sortPresetsBy('time'),
+      sortPresetsAdded: () => this.sortPresetsBy('added'),
       noPositionPresets: s.positionPresets.length === 0,
-      positionPresetList: s.positionPresets.map(p => ({ ...p, onRemove: () => this.removePositionPreset(p.id) })),
+      hasPositionPresets: s.positionPresets.length > 0,
+      positionPresetList,
+      sortPositionsAlpha: () => this.sortPositionsBy('alpha'),
+      sortPositionsAdded: () => this.sortPositionsBy('added'),
+
+      settingsIsWhatsNew: s.settingsSection === 'whatsnew',
+      goSettingsWhatsNew: () => this.goSettingsSection('whatsnew'),
+      changelogEntries: CHANGELOG,
+      appVersion: APP_VERSION,
+
+      showUpdateBanner: s.seenVersion !== APP_VERSION,
+      onViewUpdateBanner: () => this.setState({ activeTab: 'settings' }, () => this.goSettingsSection('whatsnew')),
+      onDismissUpdateBanner: this.markVersionSeen,
+
+      showLocationsMenuItem: isPrimary,
+      settingsIsLocations: s.settingsSection === 'locations',
+      goSettingsLocations: () => this.goSettingsSection('locations'),
+      noLocations: s.locations.length === 0,
+      locationList,
+      openAddLocation: this.openAddLocation,
+      showLocationForm: s.showLocationForm,
+      locationFormTitle: s.editingLocationId ? 'Edit location' : 'Add a location',
+      locationFormName: s.locationFormName, onLocationFormNameChange: this.locationFormNameChange,
+      locationFormError: s.locationFormError,
+      closeLocationForm: this.closeLocationForm, saveLocationForm: this.saveLocationForm,
 
       notifyAddTitle: s.notifyTemplates.addTitle, onNotifyAddTitleChange: this.notifyTemplateChange('addTitle'),
       notifyAddMessage: s.notifyTemplates.addMessage, onNotifyAddMessageChange: this.notifyTemplateChange('addMessage'),
@@ -1574,6 +2055,8 @@ class Component extends DCLogic {
       notifyEditMessage: s.notifyTemplates.editMessage, onNotifyEditMessageChange: this.notifyTemplateChange('editMessage'),
 
       showPositionForm: s.showPositionForm,
+      positionFormTitle: s.positionEditingId ? 'Edit position' : 'Add a position',
+      positionFormSaveLabel: s.positionEditingId ? 'Save changes' : 'Save position',
       positionFormLabel: s.positionFormLabel, onPositionFormLabelChange: this.positionFormLabelChange,
       positionFormError: s.positionFormError,
       closePositionForm: this.closePositionForm, savePositionPreset: this.savePositionPreset,
@@ -1623,6 +2106,8 @@ class Component extends DCLogic {
       formStart: s.formStart, onFormStartChange: this.formStartChange,
       formEnd: s.formEnd, onFormEndChange: this.formEndChange,
       formRole: s.formRole, onFormRoleChange: this.formRoleChange,
+      formLocationId: s.formLocationId, onFormLocationChange: this.formLocationChange,
+      formLocationOptions: locationOptions,
       onFormPositionChange: this.applyPositionTo('single'),
       positionSelectOptions,
       formNotes: s.formNotes, onFormNotesChange: this.formNotesChange,
@@ -1630,6 +2115,8 @@ class Component extends DCLogic {
       formRows, addFormRow: this.addFormRow,
 
       showPresetForm: s.showPresetForm,
+      presetFormTitle: s.presetEditingId ? 'Edit shift time' : 'Add a shift time',
+      presetFormSaveLabel: s.presetEditingId ? 'Save changes' : 'Save shift time',
       presetFormLabel: s.presetFormLabel, onPresetFormLabelChange: this.presetFormLabelChange,
       presetFormStart: s.presetFormStart, onPresetFormStartChange: this.presetFormStartChange,
       presetFormEnd: s.presetFormEnd, onPresetFormEndChange: this.presetFormEndChange,
@@ -1650,6 +2137,7 @@ class Component extends DCLogic {
       togglePersonFormCanShift: this.togglePersonFormCanShift,
       personFormCanShiftTrackStyle: personShiftToggle.track,
       personFormCanShiftThumbStyle: personShiftToggle.thumb,
+      personFormLocationOptions, personFormAdminLocationOptions,
       closePersonForm: this.closePersonForm, savePersonForm: this.savePersonForm,
 
       authStepIsPasscode: s.authStep === 'passcode',
@@ -1668,7 +2156,6 @@ class Component extends DCLogic {
     };
   }
 }
-
 </script>
 </body>
 </html>
