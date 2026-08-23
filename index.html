@@ -78,6 +78,13 @@
       <div style="background: var(--accent-soft); color: var(--accent-text); font-size: 13px; font-weight: 700; text-align: center; padding: 10px;">{{ approvalToastText }}</div>
     </sc-if>
 
+    <sc-if value="{{ lastErrorText }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; background: oklch(95% 0.05 25); color: oklch(42% 0.14 28); font-size: 12px; font-weight: 700; padding: 10px 16px; line-height: 1.4;">
+        <span>Error: {{ lastErrorText }}</span>
+        <button onClick="{{ onDismissError }}" style="border: none; background: none; color: oklch(42% 0.14 28); font-size: 16px; font-weight: 800; cursor: pointer; padding: 0; flex-shrink: 0;">×</button>
+      </div>
+    </sc-if>
+
     <sc-if value="{{ showRecoveryBanner }}" hint-placeholder-val="{{ false }}">
       <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; background: oklch(96% 0.05 85); color: oklch(38% 0.09 60); font-size: 13px; font-weight: 700; padding: 10px 16px;">
         <span>The schedule looks empty — this phone has a saved copy.</span>
@@ -927,7 +934,7 @@ const WEEKDAY_LABELS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FULL_WEEKDAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
-const APP_VERSION = '2.1.1';
+const APP_VERSION = '2.1.2';
 const BACKUP_KEY = 'shiftSyncBackup';
 const SYNC_KEYS = ['people', 'shifts', 'pendingChanges', 'locations', 'notifPrefs', 'shiftPresets', 'positionPresets', 'notifyTemplates'];
 function readBackup() {
@@ -1031,7 +1038,7 @@ class Component extends DCLogic {
       theme: (typeof localStorage !== 'undefined' && localStorage.getItem('shiftSyncTheme')) || 'light',
       settingsSection: null,
       seenVersion: (typeof localStorage !== 'undefined' && localStorage.getItem('shiftSyncSeenVersion')) || '',
-      syncProblem: null, syncErrorCode: '',
+      syncProblem: null, syncErrorCode: '', lastErrorText: '',
     };
   }
 
@@ -1199,6 +1206,15 @@ class Component extends DCLogic {
   componentDidMount() {
     this.pendingSave = false;
     window.__shiftSyncApp = this;
+    window.addEventListener('error', (e) => {
+      const m = (e && e.error && e.error.message) || (e && e.message) || '';
+      if (m) this.setState({ lastErrorText: String(m).slice(0, 220) });
+    });
+    window.addEventListener('unhandledrejection', (e) => {
+      const r = e && e.reason;
+      const m = (r && r.message) || String(r || '');
+      if (m) this.setState({ lastErrorText: String(m).slice(0, 220) });
+    });
     window.addEventListener('resize', this.handleResize);
     window.addEventListener('shift-sync-error', (e) => {
       this.hasLoadedRemote = false;
@@ -1644,6 +1660,15 @@ class Component extends DCLogic {
   }
 
   saveShift = () => {
+    try {
+      this.doSaveShift();
+    } catch (err) {
+      const msg = (err && err.message) ? err.message : String(err);
+      console.error('[shiftSync] save failed', err);
+      this.setState({ formError: 'Could not save: ' + msg });
+    }
+  };
+  doSaveShift = () => {
     if (this.isSavingShift) return;
     this.isSavingShift = true;
     setTimeout(() => { this.isSavingShift = false; }, 800);
@@ -2115,6 +2140,8 @@ class Component extends DCLogic {
       changelogEntries: CHANGELOG,
       appVersion: APP_VERSION,
 
+      lastErrorText: s.lastErrorText,
+      onDismissError: () => this.setState({ lastErrorText: '' }),
       showRecoveryBanner: s.syncProblem === 'empty',
       showBlockedBanner: s.syncProblem === 'blocked',
       onRestoreBackup: this.restoreBackup,
