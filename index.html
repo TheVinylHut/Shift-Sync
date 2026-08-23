@@ -934,7 +934,7 @@ const WEEKDAY_LABELS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FULL_WEEKDAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
-const APP_VERSION = '2.1.2';
+const APP_VERSION = '2.1.3';
 const BACKUP_KEY = 'shiftSyncBackup';
 const SYNC_KEYS = ['people', 'shifts', 'pendingChanges', 'locations', 'notifPrefs', 'shiftPresets', 'positionPresets', 'notifyTemplates'];
 function readBackup() {
@@ -945,6 +945,13 @@ function writeBackup(data) {
 }
 function hasContent(d) { return !!d && ((d.people && d.people.length) || (d.shifts && d.shifts.length)); }
 const CHANGELOG = [
+  {
+    version: '2.1.3', title: 'Save fix', date: 'Aug 2026',
+    items: [
+      "Fixed shifts not saving when no location was picked for that person",
+      "If a save ever fails, the app now tells you why instead of doing nothing",
+    ],
+  },
   {
     version: '2.1.1', title: 'Safer schedule saving', date: 'Aug 2026',
     items: [
@@ -1250,7 +1257,7 @@ class Component extends DCLogic {
             console.error('[shiftSync] subscribe error', err);
             window.dispatchEvent(new CustomEvent('shift-sync-error', { detail: err && err.code }));
           }),
-          save: (data) => circleRef.set(data, { merge: true }).catch((err) => {
+          save: (data) => circleRef.set(JSON.parse(JSON.stringify(data)), { merge: true }).catch((err) => {
             console.error('[shiftSync] save error', err);
             window.dispatchEvent(new CustomEvent('shift-sync-error', { detail: err && err.code }));
           }),
@@ -1679,7 +1686,7 @@ class Component extends DCLogic {
 
     if (editingShiftId) {
       const { formDate, formStart, formEnd, formRole, formNotes, formLocationId } = this.state;
-      const payload = { personId: formPersonId, date: formDate, start: formStart, end: formEnd, role: formRole || 'Shift', notes: formNotes, locationId: formLocationId || undefined };
+      const payload = { personId: formPersonId, date: formDate, start: formStart, end: formEnd, role: formRole || 'Shift', notes: formNotes || '', locationId: formLocationId || '' };
       if (isPrimary) {
         this.setState(s => {
           const next = { ...s, shifts: s.shifts.map(sh => sh.id === editingShiftId ? { ...sh, ...payload } : sh) };
@@ -1714,7 +1721,7 @@ class Component extends DCLogic {
       const rows = draftsMap[pid].rows.filter(r => r.date);
       allDatesByPerson[pid] = rows.map(r => r.date).sort();
       rows.forEach(r => {
-        const payload = { personId: pid, date: r.date, start: r.start, end: r.end, role: r.role || 'Shift', notes: r.notes, locationId: r.locationId || undefined };
+        const payload = { personId: pid, date: r.date, start: r.start, end: r.end, role: r.role || 'Shift', notes: r.notes || '', locationId: r.locationId || '' };
         if (r.existingShiftId) {
           if (isPrimary) editedPayloadByShiftId[r.existingShiftId] = payload;
           else allChanges.push({ id: this.uid('c'), type: 'edit', targetShiftId: r.existingShiftId, payload, summary: `${this.currentAdmin().name} wants to edit ${this.personById(pid).name}'s shift on ${r.date} (${r.start}–${r.end})` });
