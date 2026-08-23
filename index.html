@@ -78,6 +78,17 @@
       <div style="background: var(--accent-soft); color: var(--accent-text); font-size: 13px; font-weight: 700; text-align: center; padding: 10px;">{{ approvalToastText }}</div>
     </sc-if>
 
+    <sc-if value="{{ showRecoveryBanner }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; background: oklch(96% 0.05 85); color: oklch(38% 0.09 60); font-size: 13px; font-weight: 700; padding: 10px 16px;">
+        <span>The schedule looks empty — this phone has a saved copy.</span>
+        <button onClick="{{ onRestoreBackup }}" style="border: none; background: none; color: oklch(38% 0.09 60); font-size: 13px; font-weight: 800; cursor: pointer; text-decoration: underline; flex-shrink: 0;">Restore it</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ showBlockedBanner }}" hint-placeholder-val="{{ false }}">
+      <div style="background: oklch(95% 0.05 25); color: oklch(42% 0.14 28); font-size: 13px; font-weight: 700; padding: 10px 16px; line-height: 1.4;">Can't reach the schedule right now. Nothing has been changed — try again in a minute.</div>
+    </sc-if>
+
     <sc-if value="{{ showUpdateBanner }}" hint-placeholder-val="{{ false }}">
       <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--accent-soft); color: var(--accent-text); font-size: 13px; font-weight: 700; padding: 10px 16px;">
         <span>This app was just updated</span>
@@ -674,6 +685,10 @@
 
             <button onClick="{{ addFormRow }}" style="width: 100%; padding: 12px; font-size: 13px; font-weight: 700; color: oklch(58% 0.15 35); background: var(--surface); border: 2px dashed var(--border); border-radius: 12px; cursor: pointer; margin-bottom: 16px;">+ Add another day</button>
 
+            <sc-if value="{{ formError }}" hint-placeholder-val="{{ false }}">
+              <div style="color: var(--danger); font-size: 13px; font-weight: 700; margin-bottom: 10px;">{{ formError }}</div>
+            </sc-if>
+
             <div style="display: flex; gap: 10px;">
               <button onClick="{{ closeForm }}" style="flex: 1; padding: 14px; font-size: 14px; font-weight: 700; border-radius: 12px; border: 2px solid var(--border); background: var(--card-bg); cursor: pointer;">Cancel</button>
               <button onClick="{{ saveShift }}" style="flex: 2; padding: 14px; font-size: 14px; font-weight: 700; color: white; background: oklch(58% 0.15 35); border: none; border-radius: 12px; cursor: pointer;">{{ saveShiftBatchLabel }}</button>
@@ -912,8 +927,25 @@ const WEEKDAY_LABELS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FULL_WEEKDAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
-const APP_VERSION = '2.1.0';
+const APP_VERSION = '2.1.1';
+const BACKUP_KEY = 'shiftSyncBackup';
+const SYNC_KEYS = ['people', 'shifts', 'pendingChanges', 'locations', 'notifPrefs', 'shiftPresets', 'positionPresets', 'notifyTemplates'];
+function readBackup() {
+  try { const raw = localStorage.getItem(BACKUP_KEY); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+}
+function writeBackup(data) {
+  try { localStorage.setItem(BACKUP_KEY, JSON.stringify(data)); } catch (e) {}
+}
+function hasContent(d) { return !!d && ((d.people && d.people.length) || (d.shifts && d.shifts.length)); }
 const CHANGELOG = [
+  {
+    version: '2.1.1', title: 'Safer schedule saving', date: 'Aug 2026',
+    items: [
+      "Your phone now keeps its own copy of the schedule, so it can be restored with one tap if the shared schedule ever comes up empty",
+      "The app will never replace a schedule that has people or shifts in it with a blank one",
+      "If the app can't reach the schedule, it now says so instead of looking empty",
+    ],
+  },
   {
     version: '2.1.0', title: 'Multiple jobs & better scheduling', date: 'Aug 2026',
     items: [
@@ -973,7 +1005,7 @@ class Component extends DCLogic {
 
       showShiftForm: false, editingShiftId: null,
       formPersonId: null, formDate: this.iso(today), formStart: '09:00', formEnd: '17:00', formRole: '', formNotes: '', formLocationId: '',
-      formRows: [], expandedRowId: null, formDrafts: {},
+      formRows: [], expandedRowId: null, formDrafts: {}, formError: '',
 
       viewportWidth: (typeof window !== 'undefined' && window.innerWidth) || 400,
 
@@ -999,6 +1031,7 @@ class Component extends DCLogic {
       theme: (typeof localStorage !== 'undefined' && localStorage.getItem('shiftSyncTheme')) || 'light',
       settingsSection: null,
       seenVersion: (typeof localStorage !== 'undefined' && localStorage.getItem('shiftSyncSeenVersion')) || '',
+      syncProblem: null, syncErrorCode: '',
     };
   }
 
@@ -1103,11 +1136,41 @@ class Component extends DCLogic {
           notifyTemplates: data.notifyTemplates || this.state.notifyTemplates,
         });
       }
-      this.hasLoadedRemote = true;
+      const backup = readBackup();
+      if (hasContent(data)) {
+        writeBackup(data);
+        this.hasLoadedRemote = true;
+        this.setState({ syncProblem: null });
+      } else if (hasContent(backup)) {
+        // Remote is empty but this device remembers real data — never let the app
+        // overwrite the cloud with nothing. Wait for the user to decide.
+        this.hasLoadedRemote = false;
+        this.setState({ syncProblem: 'empty' });
+      } else {
+        this.hasLoadedRemote = true;
+      }
       this.lastSynced = this.snapshotKeys();
       setTimeout(() => { this.applyingRemote = false; }, 0);
     });
   }
+
+  restoreBackup = () => {
+    const backup = readBackup();
+    if (!hasContent(backup)) return;
+    this.applyingRemote = true;
+    this.setState({
+      people: backup.people || [], shifts: backup.shifts || [],
+      pendingChanges: backup.pendingChanges || [], locations: backup.locations || [],
+      notifPrefs: backup.notifPrefs || this.state.notifPrefs,
+      shiftPresets: backup.shiftPresets || [], positionPresets: backup.positionPresets || [],
+      notifyTemplates: backup.notifyTemplates || this.state.notifyTemplates,
+      syncProblem: null,
+    }, () => {
+      this.hasLoadedRemote = true;
+      this.pushSnapshot(this.state);
+      setTimeout(() => { this.applyingRemote = false; }, 0);
+    });
+  };
 
   pushToRemote() {
     if (!window.__shiftSyncDb) { this.pendingSave = true; return; }
@@ -1116,6 +1179,13 @@ class Component extends DCLogic {
   }
   pushSnapshot(s) {
     if (!window.__shiftSyncDb) return;
+    const backup = readBackup();
+    if (!hasContent(s) && hasContent(backup)) { this.setState({ syncProblem: 'empty' }); return; }
+    if (hasContent(s)) writeBackup({
+      people: s.people, shifts: s.shifts, pendingChanges: s.pendingChanges, locations: s.locations,
+      notifPrefs: s.notifPrefs, shiftPresets: s.shiftPresets,
+      positionPresets: s.positionPresets, notifyTemplates: s.notifyTemplates,
+    });
     window.__shiftSyncDb.save({
       people: s.people, shifts: s.shifts, pendingChanges: s.pendingChanges, locations: s.locations,
       notifPrefs: s.notifPrefs, shiftPresets: s.shiftPresets,
@@ -1129,6 +1199,10 @@ class Component extends DCLogic {
   componentDidMount() {
     this.pendingSave = false;
     window.addEventListener('resize', this.handleResize);
+    window.addEventListener('shift-sync-error', (e) => {
+      this.hasLoadedRemote = false;
+      this.setState({ syncProblem: 'blocked', syncErrorCode: (e && e.detail) || '' });
+    });
     if (window.__oneSignalReady) this.refreshPushPermission();
     else {
       window.addEventListener('onesignal-ready', this.refreshPushPermission, { once: true });
@@ -1155,8 +1229,14 @@ class Component extends DCLogic {
         if (!(window.firebase.apps && window.firebase.apps.length)) window.firebase.initializeApp(firebaseConfig);
         const circleRef = window.firebase.firestore().collection('circles').doc('family');
         window.__shiftSyncDb = {
-          subscribe: (cb) => circleRef.onSnapshot((snap) => cb(snap.exists ? snap.data() : null), (err) => console.error('[shiftSync] subscribe error', err)),
-          save: (data) => circleRef.set(data, { merge: true }).catch((err) => console.error('[shiftSync] save error', err)),
+          subscribe: (cb) => circleRef.onSnapshot((snap) => cb(snap.exists ? snap.data() : null), (err) => {
+            console.error('[shiftSync] subscribe error', err);
+            window.dispatchEvent(new CustomEvent('shift-sync-error', { detail: err && err.code }));
+          }),
+          save: (data) => circleRef.set(data, { merge: true }).catch((err) => {
+            console.error('[shiftSync] save error', err);
+            window.dispatchEvent(new CustomEvent('shift-sync-error', { detail: err && err.code }));
+          }),
         };
         window.dispatchEvent(new Event('shift-sync-db-ready'));
       } catch (err) {
@@ -1368,17 +1448,17 @@ class Component extends DCLogic {
   }
 
   openAddShift = () => {
-    const anchor = this.state.selectedDay;
+    const anchor = this.state.selectedDay || this.iso(new Date());
     const firstPerson = this.state.people.find(p => p.canHaveShifts);
     const row = { id: this.uid('row'), date: anchor, start: '09:00', end: '17:00', role: '', notes: '', locationId: '' };
-    this.setState({ showShiftForm: true, editingShiftId: null, formPersonId: firstPerson ? firstPerson.id : null, formRows: [row], expandedRowId: row.id, formDrafts: {} });
+    this.setState({ showShiftForm: true, editingShiftId: null, formPersonId: firstPerson ? firstPerson.id : null, formRows: [row], expandedRowId: row.id, formDrafts: {}, formError: '' });
   };
   openEditShift = (id) => {
     const s = this.state.shifts.find(x => x.id === id);
     if (!s) return;
     this.setState({ showShiftForm: true, editingShiftId: id, formPersonId: s.personId, formDate: s.date, formStart: s.start, formEnd: s.end, formRole: s.role, formNotes: s.notes, formLocationId: s.locationId || '' });
   };
-  closeForm = () => this.setState({ showShiftForm: false, formDrafts: {} });
+  closeForm = () => this.setState({ showShiftForm: false, formDrafts: {}, formError: '' });
   setFormPerson = (id) => {
     if (id === this.state.formPersonId) return;
     this.setState(s => {
@@ -1567,7 +1647,8 @@ class Component extends DCLogic {
     this.isSavingShift = true;
     setTimeout(() => { this.isSavingShift = false; }, 800);
     const { editingShiftId, formPersonId } = this.state;
-    if (!formPersonId) return;
+    if (!formPersonId) { this.setState({ formError: 'Pick who this shift is for.' }); return; }
+    this.setState({ formError: '' });
     const isPrimary = this.isPrimaryCurrent();
 
     if (editingShiftId) {
@@ -1597,7 +1678,7 @@ class Component extends DCLogic {
 
     const draftsMap = { ...this.state.formDrafts, [this.state.formPersonId]: { rows: this.state.formRows } };
     const personIds = Object.keys(draftsMap).filter(pid => pid && draftsMap[pid] && draftsMap[pid].rows && draftsMap[pid].rows.filter(r => r.date).length);
-    if (personIds.length === 0) return;
+    if (personIds.length === 0) { this.setState({ formError: 'Pick a date for each shift before saving.' }); return; }
 
     let allNewShifts = [];
     let editedPayloadByShiftId = {};
@@ -2033,6 +2114,10 @@ class Component extends DCLogic {
       changelogEntries: CHANGELOG,
       appVersion: APP_VERSION,
 
+      showRecoveryBanner: s.syncProblem === 'empty',
+      showBlockedBanner: s.syncProblem === 'blocked',
+      onRestoreBackup: this.restoreBackup,
+
       showUpdateBanner: s.seenVersion !== APP_VERSION,
       onViewUpdateBanner: () => this.setState({ activeTab: 'settings' }, () => this.goSettingsSection('whatsnew')),
       onDismissUpdateBanner: this.markVersionSeen,
@@ -2112,6 +2197,7 @@ class Component extends DCLogic {
       positionSelectOptions,
       formNotes: s.formNotes, onFormNotesChange: this.formNotesChange,
       closeForm: this.closeForm, saveShift: this.saveShift, deleteShiftFromForm: this.deleteShiftFromForm,
+      formError: s.formError,
       formRows, addFormRow: this.addFormRow,
 
       showPresetForm: s.showPresetForm,
