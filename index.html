@@ -1198,6 +1198,7 @@ class Component extends DCLogic {
 
   componentDidMount() {
     this.pendingSave = false;
+    window.__shiftSyncApp = this;
     window.addEventListener('resize', this.handleResize);
     window.addEventListener('shift-sync-error', (e) => {
       this.hasLoadedRemote = false;
@@ -1490,7 +1491,7 @@ class Component extends DCLogic {
   addFormRow = () => {
     this.setState(s => {
       const last = s.formRows[s.formRows.length - 1];
-      const nextDate = last ? this.iso(this.addDays(this.parseIso(last.date), 1)) : this.iso(new Date());
+      const nextDate = (last && last.date) ? this.iso(this.addDays(this.parseIso(last.date), 1)) : this.iso(new Date());
       const row = { id: this.uid('row'), date: nextDate, start: last ? last.start : '09:00', end: last ? last.end : '17:00', role: last ? last.role : '', notes: '', locationId: last ? (last.locationId || '') : '' };
       return { formRows: [...s.formRows, row], expandedRowId: row.id };
     });
